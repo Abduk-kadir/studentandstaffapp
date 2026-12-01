@@ -10,10 +10,24 @@ import { getStaffData } from "../../../redux/slices/registrationNo";
 import "../../../assets/css/mastercom.css";
 import "../../../assets/css/academicOfflineFeeReport.css";
 
+const pad2 = (n) => String(n).padStart(2, "0");
+
+const getTodayDate = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+};
+
+const formatDisplayDate = (isoDate) => {
+  if (!isoDate) return "";
+  const [year, month, day] = isoDate.split("-");
+  if (!year || !month || !day) return isoDate;
+  return `${day}/${month}/${year}`;
+};
+
 const initialValues = {
   class: "",
   division: "",
-  date: "",
+  date: getTodayDate(),
   subject:"",
   staff:"",
 };
@@ -34,16 +48,9 @@ const validationSchema = (isSubjectwise) =>
 const getStudentKey = (student) =>
   student?.id ?? student?.reg_no ?? student?.registration_no;
 
-const pad2 = (n) => String(n).padStart(2, "0");
-
 const getCurrentTime = () => {
   const d = new Date();
   return `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
-};
-
-const getTodayDate = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 };
 
 const EMPTY_TIME = "00:00:00";
@@ -96,12 +103,13 @@ const TakeAttendance = ({ isSubjectwise = false }) => {
   const [hasSearched, setHasSearched] = useState(false);
   const [attendance, setAttendance] = useState({});
   const [bulkMark, setBulkMark] = useState("");
-  const [attendanceDate, setAttendanceDate] = useState("");
+  const [attendanceDate, setAttendanceDate] = useState(getTodayDate);
   const [lectureSubjectId, setLectureSubjectId] = useState("");
   const [lectureStaffId, setLectureStaffId] = useState("");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState({ type: "", text: "" });
   const formValuesRef = useRef(initialValues);
+  const dateInputRef = useRef(null);
   const dispatch = useDispatch();
   const staff = useSelector((state) => state.registrationNo.staff?.data);
   const loggedInStaffId = staff?.id;
@@ -465,17 +473,40 @@ const TakeAttendance = ({ isSubjectwise = false }) => {
                       Date
                       {isSubjectwise && <span className="text-danger"> *</span>}
                     </label>
-                    <div className="icon-field">
+                    <div className="icon-field" style={{ position: "relative" }}>
                       <span className="icon">
                         <Icon icon="solar:calendar-bold-duotone" width="18" />
                       </span>
-                      <Field
+                      <input
+                        className="form-control"
+                        type="text"
+                        readOnly
+                        value={formatDisplayDate(values.date)}
+                        placeholder="DD/MM/YYYY"
+                        tabIndex={-1}
+                        aria-label="Date"
+                      />
+                      <input
+                        ref={dateInputRef}
                         type="date"
                         name="date"
-                        className="form-control"
+                        value={values.date || getTodayDate()}
                         onChange={(e) => {
-                          setAttendanceDate(e.target.value);
-                          setFieldValue("date", e.target.value);
+                          const next = e.target.value || getTodayDate();
+                          setAttendanceDate(next);
+                          setFieldValue("date", next);
+                        }}
+                        tabIndex={-1}
+                        aria-hidden="true"
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          opacity: 0,
+                          cursor: "pointer",
+                          width: "100%",
+                          height: "100%",
+                          border: 0,
+                          zIndex: 2,
                         }}
                       />
                     </div>

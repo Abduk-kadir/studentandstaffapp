@@ -167,8 +167,8 @@ const DashBoardLayerTwo = () => {
   const regNo = localStorage.getItem("reg_no");
   const fullName = getStudentFullName(student);
   const photoUrl = getStudentPhotoUrl(student);
-  const studentClass = student?.class || "—";
-  const division = student?.division || "—";
+  const studentClass = student?.class_name || "—";
+  const division = student?.division_name || "—";
 
   useEffect(() => {
     const fetchStudentData = async () => {

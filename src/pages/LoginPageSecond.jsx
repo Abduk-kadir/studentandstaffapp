@@ -14,8 +14,17 @@ import { getFCMToken } from '../services/fcmService';
 
 const loginSchema = Yup.object().shape({
   email: Yup.string()
-    .email('Please enter a valid email')
-    .required('Email / Username is required'),
+    .required('Email / Mobile Number is required')
+    .test(
+      'email-or-mobile',
+      'Please enter a valid email or mobile number',
+      (value) => {
+        if (!value) return false;
+        if (Yup.string().email().isValidSync(value)) return true;
+        const digits = String(value).replace(/\D/g, '');
+        return digits.length >= 10 && digits.length <= 15;
+      }
+    ),
   password: Yup.string()
     .min(5, 'Password must be at least 5 characters')
     .required('Password is required'),
@@ -166,11 +175,11 @@ const LoginPageSecond = () => {
                     <div className="login-field">
                       <label className="login-field__label" htmlFor="email">
                         <Icon icon="solar:letter-bold-duotone" aria-hidden />
-                        Email
+                        Email/Mobile Number
                       </label>
                       <Field
                         as={Form.Control}
-                        type="email"
+                        type="text"
                         id="email"
                         name="email"
                         placeholder="Enter your email"

@@ -283,6 +283,121 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
+.sd-profile--student {
+  align-items: flex-start;
+  overflow: visible;
+}
+
+.sd-profile--student .sd-profile__info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.sd-profile--student .sd-profile__view-btn {
+  align-self: flex-start;
+  margin-top: 0.75rem;
+}
+
+.sd-profile__actions {
+  flex-shrink: 0;
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-left: auto;
+  position: relative;
+  z-index: 2;
+}
+
+.sd-switch-student {
+  position: relative;
+}
+
+.sd-profile__switch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.55rem 0.9rem;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow:
+    0 4px 14px rgba(2, 132, 199, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+  white-space: nowrap;
+}
+
+.sd-profile__switch-btn svg {
+  font-size: 1rem;
+}
+
+.sd-profile__switch-btn:active {
+  transform: scale(0.97);
+  box-shadow:
+    0 2px 8px rgba(2, 132, 199, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.sd-switch-student__menu {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  right: 0;
+  min-width: 12.5rem;
+  max-width: min(18rem, 80vw);
+  margin: 0;
+  padding: 0.4rem;
+  list-style: none;
+  background: #ffffff;
+  border: 1px solid rgba(14, 165, 233, 0.22);
+  border-radius: 14px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+  z-index: 20;
+}
+
+.sd-switch-student__option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  padding: 0.65rem 0.75rem;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #0f172a;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.sd-switch-student__option:hover {
+  background: #f0f9ff;
+}
+
+.sd-switch-student__option--active {
+  background: #e0f2fe;
+  color: #0369a1;
+  cursor: default;
+}
+
+.sd-switch-student__option svg {
+  flex-shrink: 0;
+  font-size: 1.05rem;
+  color: #0284c7;
+}
+
 .sd-profile__avatar-wrap--empty {
   display: flex;
   align-items: center;
@@ -1215,18 +1330,33 @@
   }
 
   .sd-profile--student {
-    flex-direction: column;
+    flex-direction: row;
     align-items: flex-start;
-    justify-content: flex-start;
+    justify-content: space-between;
   }
 
   .sd-profile--student .sd-profile__info {
-    width: 100%;
+    flex: 1;
+    min-width: 0;
+    width: auto;
+  }
+
+  .sd-profile--student .sd-profile__actions {
+    align-self: flex-start;
+    margin-left: auto;
+    margin-top: 0;
+    width: auto;
+    align-items: flex-end;
   }
 
   .sd-profile--student .sd-profile__view-btn {
     align-self: flex-start;
-    margin-top: 0.35rem;
+    margin-top: 0.55rem;
+  }
+
+  .sd-switch-student__menu {
+    right: 0;
+    left: auto;
   }
 
   .sd-profile::before {

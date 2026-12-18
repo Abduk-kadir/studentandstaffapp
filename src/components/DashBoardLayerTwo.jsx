@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import "../assets/css/staffdasoard.css";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import axios from "axios";
 import baseURL from "../utils/baseUrl";
@@ -163,17 +163,25 @@ const DashBoardLayerTwo = () => {
   const [photoVisible, setPhotoVisible] = useState(false);
   const [schoolName, setSchoolName] = useState("");
   const [supportStatement, setSupportStatement] = useState("");
+  const [siblings, setSiblings] = useState([]);
+  const [switchOpen, setSwitchOpen] = useState(false);
+  const [activeRegNo, setActiveRegNo] = useState(
+    () => localStorage.getItem("reg_no")
+  );
+  const switchRef = useRef(null);
 
-  const regNo = localStorage.getItem("reg_no");
+  const regNo = activeRegNo;
   const fullName = getStudentFullName(student);
   const photoUrl = getStudentPhotoUrl(student);
   const studentClass = student?.class_name || "—";
   const division = student?.division_name || "—";
+  const canSwitchStudent = siblings.length > 1;
 
   useEffect(() => {
     const fetchStudentData = async () => {
       if (!regNo) {
         setStudent(null);
+        setSiblings([]);
         setSchoolName("");
         setStudentLoading(false);
         return;
@@ -181,16 +189,20 @@ const DashBoardLayerTwo = () => {
 
       setStudentLoading(true);
       setSchoolName("");
+      setSwitchOpen(false);
       try {
         const [personalRes, statRes] = await Promise.allSettled([
           axios.get(`${baseURL}/api/parmanent-personal-information/reg/${regNo}`),
           axios.get(`${baseURL}/api/student-dashboard/${regNo}`),
         ]);
 
-        const personalData =
+        const personalRaw =
           personalRes.status === "fulfilled"
             ? personalRes.value.data?.data ?? personalRes.value.data ?? null
             : null;
+        const personalData = Array.isArray(personalRaw)
+          ? personalRaw[0] ?? null
+          : personalRaw;
         const statData =
           statRes.status === "fulfilled"
             ? statRes.value.data?.data ?? {}
@@ -198,6 +210,21 @@ const DashBoardLayerTwo = () => {
 
         setStat(statData);
         setStudent(personalData);
+
+        const contactNumber = personalData?.contact_number;
+        if (contactNumber) {
+          try {
+            const { data } = await axios.get(
+              `${baseURL}/api/parmanent-personal-information/email/${contactNumber}`
+            );
+            const list = Array.isArray(data?.data) ? data.data : [];
+            setSiblings(list);
+          } catch {
+            setSiblings([]);
+          }
+        } else {
+          setSiblings([]);
+        }
 
         const classId = personalData?.class;
         if (classId) {
@@ -213,6 +240,7 @@ const DashBoardLayerTwo = () => {
         }
       } catch {
         setStudent(null);
+        setSiblings([]);
         setSchoolName("");
       } finally {
         setStudentLoading(false);
@@ -241,6 +269,30 @@ const DashBoardLayerTwo = () => {
     setPhotoVisible(false);
   }, [photoUrl]);
 
+  useEffect(() => {
+    if (!switchOpen) return undefined;
+
+    const handleOutsideClick = (event) => {
+      if (switchRef.current && !switchRef.current.contains(event.target)) {
+        setSwitchOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, [switchOpen]);
+
+  const handleSwitchStudent = (sibling) => {
+    const nextReg = sibling?.reg_no != null ? String(sibling.reg_no) : "";
+    if (!nextReg || nextReg === String(regNo)) {
+      setSwitchOpen(false);
+      return;
+    }
+    localStorage.setItem("reg_no", nextReg);
+    setActiveRegNo(nextReg);
+    setSwitchOpen(false);
+  };
+
   return (
     <section className="staff-dashboard staff-dashboard--tiles-v2">
       {schoolName ? (
@@ -264,18 +316,71 @@ const DashBoardLayerTwo = () => {
               Class {studentClass} - {division}
             </p>
           </div>
+
+          {photoUrl && !photoError ? (
+            <button
+              type="button"
+              className="sd-profile__view-btn"
+              onClick={() => setPhotoVisible(true)}
+              aria-label="View photo"
+            >
+              <Icon icon="solar:gallery-bold-duotone" aria-hidden />
+              View photo
+            </button>
+          ) : null}
         </div>
 
-        {photoUrl && !photoError ? (
-          <button
-            type="button"
-            className="sd-profile__view-btn"
-            onClick={() => setPhotoVisible(true)}
-            aria-label="View photo"
-          >
-            <Icon icon="solar:gallery-bold-duotone" aria-hidden />
-            View photo
-          </button>
+        {canSwitchStudent ? (
+          <div className="sd-profile__actions">
+            <div className="sd-switch-student" ref={switchRef}>
+              <button
+                type="button"
+                className="sd-profile__switch-btn"
+                onClick={() => setSwitchOpen((open) => !open)}
+                aria-expanded={switchOpen}
+                aria-haspopup="listbox"
+                aria-label="Switch student"
+              >
+                <Icon icon="solar:users-group-rounded-bold-duotone" aria-hidden />
+                Switch student
+                <Icon
+                  icon={
+                    switchOpen
+                      ? "solar:alt-arrow-up-bold"
+                      : "solar:alt-arrow-down-bold"
+                  }
+                  aria-hidden
+                />
+              </button>
+
+              {switchOpen ? (
+                <ul className="sd-switch-student__menu" role="listbox">
+                  {siblings.map((sibling) => {
+                    const siblingReg = String(sibling?.reg_no ?? "");
+                    const isActive = siblingReg === String(regNo);
+                    return (
+                      <li key={sibling?.id ?? siblingReg}>
+                        <button
+                          type="button"
+                          className={`sd-switch-student__option${
+                            isActive ? " sd-switch-student__option--active" : ""
+                          }`}
+                          onClick={() => handleSwitchStudent(sibling)}
+                          role="option"
+                          aria-selected={isActive}
+                        >
+                          <span>{getStudentFullName(sibling)}</span>
+                          {isActive ? (
+                            <Icon icon="solar:check-circle-bold" aria-hidden />
+                          ) : null}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : null}
+            </div>
+          </div>
         ) : null}
       </div>
 
